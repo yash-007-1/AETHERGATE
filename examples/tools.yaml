@@ -1,0 +1,79 @@
+# Example tool catalog with HTTP-backed tools.
+#
+#   AETHERGATE_TOOLS_FILE=examples/tools.yaml \
+#   CRM_API_TOKEN=... BILLING_API_TOKEN=... \
+#   aethergate check-config
+#
+# Each tool has exactly one backend: `http` (call a service) or `python`
+# (call a function in-process, "module:function"). Arguments are validated
+# against input_schema (JSON Schema 2020-12) before the backend runs.
+#
+# HTTP tools:
+#   - {name} placeholders in the url are filled from arguments (URL-encoded)
+#     and removed from the payload.
+#   - GET and DELETE send the remaining arguments as a query string;
+#     other methods send them as a JSON body.
+#   - ${VAR} in url and headers is read from the gateway's environment, so
+#     agents never see service credentials.
+#   - Redirects are not followed. A response with status >= 300 is a
+#     downstream failure ("upstream_error").
+
+tools:
+  - name: crm_customer_get
+    description: Look up a customer record by ID.
+    timeout_seconds: 5
+    http:
+      method: GET
+      url: "https://crm.internal.example.com/v2/customers/{customer_id}"
+      headers:
+        Authorization: "Bearer ${CRM_API_TOKEN}"
+    input_schema:
+      type: object
+      properties:
+        customer_id: {type: string, pattern: "^C[0-9]{6}$"}
+      required: [customer_id]
+      additionalProperties: false
+
+  - name: billing_refund
+    description: Refund part or all of an order. Amounts are in USD.
+    timeout_seconds: 15
+    http:
+      method: POST
+      url: "https://billing.internal.example.com/v1/orders/{order_id}/refunds"
+      headers:
+        Authorization: "Bearer ${BILLING_API_TOKEN}"
+      max_response_bytes: 65536
+    input_schema:
+      type: object
+      properties:
+        order_id: {type: string, pattern: "^ORD-[0-9]+$"}
+        amount: {type: number, exclusiveMinimum: 0}
+        reason: {type: string, maxLength: 500}
+      required: [order_id, amount]
+      additionalProperties: false
+
+  - name: tickets_search
+    description: Search support tickets.
+    http:
+      method: GET
+      url: "https://helpdesk.internal.example.com/api/tickets"
+      headers:
+        X-Api-Key: "${HELPDESK_API_KEY}"
+    input_schema:
+      type: object
+      properties:
+        query: {type: string, maxLength: 200}
+        status: {type: string, enum: [open, pending, closed]}
+        limit: {type: integer, minimum: 1, maximum: 50}
+      required: [query]
+      additionalProperties: false
+
+  - name: word_count
+    description: Count the words in a piece of text.
+    python: {callable: "examples.word_tools:word_count"}
+    input_schema:
+      type: object
+      properties:
+        text: {type: string, maxLength: 100000}
+      required: [text]
+      additionalProperties: false

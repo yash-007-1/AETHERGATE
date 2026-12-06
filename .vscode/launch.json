@@ -2,19 +2,21 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "AetherGate: run with demo traffic",
+      "name": "AetherGate: demo (dashboard + sample traffic)",
       "type": "debugpy",
       "request": "launch",
       "module": "aethergate",
-      "args": ["--demo"],
+      "args": ["serve", "--demo"],
       "console": "integratedTerminal",
       "justMyCode": true
     },
     {
-      "name": "AetherGate: run (empty)",
+      "name": "AetherGate: serve (uses AETHERGATE_* from .env)",
       "type": "debugpy",
       "request": "launch",
       "module": "aethergate",
+      "args": ["serve"],
+      "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal",
       "justMyCode": true
     },

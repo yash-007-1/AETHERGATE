@@ -1,0 +1,15 @@
+.git
+.venv
+.vscode
+**/__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.db
+*.db-wal
+*.db-shm
+.env
+tests
+scripts
+examples

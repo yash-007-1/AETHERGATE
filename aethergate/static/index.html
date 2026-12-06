@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AetherGate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <h1>AetherGate</h1>
+    </div>
+    <div class="controls" id="controls" hidden>
+      <label class="sr" for="window">Time window</label>
+      <select id="window">
+        <option value="15m">Last 15 minutes</option>
+        <option value="1h">Last hour</option>
+        <option value="24h" selected>Last 24 hours</option>
+        <option value="7d">Last 7 days</option>
+        <option value="all">All time</option>
+      </select>
+      <span class="muted" id="updated" aria-live="polite"></span>
+      <button type="button" class="link" id="signout">Sign out</button>
+    </div>
+  </header>
+
+  <section id="login" class="login" hidden>
+    <h2>Sign in</h2>
+    <p class="muted">Enter an admin key. It is kept only for this browser tab.</p>
+    <form id="login-form">
+      <label for="key">Admin key</label>
+      <input id="key" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <p class="muted intro">Each rate is measured against the stage it belongs to, so policy blocks never hide inside an error rate. A rate with nothing in its denominator shows “n/a”, not 0%.</p>
+
+    <div class="cards">
+      <div class="card deny"><div class="label">Policy denials</div><div class="formula">denied / attempted</div>
+        <div class="value" id="denial_rate">–</div><div class="frac" id="denial_frac"></div></div>
+      <div class="card fail"><div class="label">Failures after allow</div><div class="formula">failed / allowed</div>
+        <div class="value" id="failure_rate">–</div><div class="frac" id="failure_frac"></div></div>
+      <div class="card down"><div class="label">Downstream failures</div><div class="formula">downstream failures / executed</div>
+        <div class="value" id="downstream_failure_rate">–</div><div class="frac" id="downstream_frac"></div></div>
+    </div>
+
+    <div class="grid2">
+      <section>
+        <h2>Request funnel</h2>
+        <div class="panel" id="funnel"></div>
+      </section>
+      <section>
+        <h2>Why calls were denied</h2>
+        <div class="panel" id="reasons"></div>
+        <h2>Why allowed calls failed</h2>
+        <div class="panel" id="failures"></div>
+      </section>
+    </div>
+
+    <h2>By tool</h2>
+    <div class="scroll panel flush"><table id="tools"></table></div>
+
+    <h2>Recent calls</h2>
+    <div class="scroll panel flush"><table id="activity"></table></div>
+
+    <h2>Active grants <span class="muted small" id="grant-count"></span></h2>
+    <div class="scroll panel flush"><table id="grants"></table></div>
+  </div>
+</main>
+</body>
+</html>

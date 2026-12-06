@@ -2,12 +2,10 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Create venv and install dependencies",
+      "label": "Create venv and install",
       "type": "shell",
-      "command": "python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt",
-      "windows": {
-        "command": "python -m venv .venv; .venv\\Scripts\\pip install -r requirements-dev.txt"
-      },
+      "command": "python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'",
+      "windows": { "command": "python -m venv .venv; .venv\\Scripts\\pip install -e '.[dev]'" },
       "problemMatcher": []
     },
     {
@@ -15,6 +13,19 @@
       "type": "shell",
       "command": "${command:python.interpreterPath} -m pytest -q",
       "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint and type-check",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m ruff check . && ${command:python.interpreterPath} -m ruff format --check . && ${command:python.interpreterPath} -m mypy aethergate",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run demo",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m aethergate serve --demo",
+      "isBackground": true,
       "problemMatcher": []
     }
   ]

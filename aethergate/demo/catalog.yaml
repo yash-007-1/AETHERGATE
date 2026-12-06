@@ -1,0 +1,57 @@
+# Demo tool catalog. Every tool here is a mock that runs in-process.
+# See examples/tools.yaml for HTTP-backed tools.
+tools:
+  - name: files_read
+    description: Read a file from the document store.
+    python: {callable: "aethergate.demo.tools:read_file"}
+    input_schema:
+      type: object
+      properties:
+        path: {type: string, description: Absolute path of the file}
+      required: [path]
+      additionalProperties: false
+
+  - name: email_send
+    description: Send an email.
+    python: {callable: "aethergate.demo.tools:send_email"}
+    input_schema:
+      type: object
+      properties:
+        to: {type: string, format: email}
+        subject: {type: string, maxLength: 200}
+        body: {type: string, maxLength: 20000}
+      required: [to, subject, body]
+      additionalProperties: false
+
+  - name: weather_get
+    description: Current temperature for a city.
+    python: {callable: "aethergate.demo.tools:get_weather"}
+    input_schema:
+      type: object
+      properties:
+        city: {type: string}
+      required: [city]
+      additionalProperties: false
+
+  - name: payments_refund
+    description: Refund part or all of an order.
+    python: {callable: "aethergate.demo.tools:refund"}
+    input_schema:
+      type: object
+      properties:
+        order_id: {type: string}
+        amount: {type: number, exclusiveMinimum: 0, description: Amount in USD}
+      required: [order_id, amount]
+      additionalProperties: false
+
+  - name: calculator_add
+    description: Add two numbers.
+    python: {callable: "aethergate.demo.tools:add"}
+    timeout_seconds: 2
+    input_schema:
+      type: object
+      properties:
+        a: {type: number}
+        b: {type: number}
+      required: [a, b]
+      additionalProperties: false

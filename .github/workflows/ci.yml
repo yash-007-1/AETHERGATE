@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy aethergate
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: aethergate_test
+          POSTGRES_USER: aethergate
+          POSTGRES_PASSWORD: aethergate
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aethergate" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      AETHERGATE_TEST_POSTGRES_URL: postgresql+psycopg://aethergate:aethergate@localhost:5432/aethergate_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t aethergate:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name ag -p 8000:8000 \
+            -e AETHERGATE_DATABASE_URL=sqlite:////data/ag.db \
+            -e AETHERGATE_ADMIN_KEYS=ci-admin-key-0123456789abcdefghijklmnop \
+            -e AETHERGATE_TOOLS_FILE=/config/tools.yaml \
+            -v "$PWD/aethergate/demo/catalog.yaml:/config/tools.yaml:ro" \
+            --tmpfs /data:uid=10001 aethergate:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/readyz && exit 0; sleep 1; done
+          docker logs ag; exit 1

@@ -1,0 +1,43 @@
+# Production-like local stack: AetherGate on PostgreSQL.
+#
+#   cp .env.example .env    # then set AETHERGATE_ADMIN_KEYS and POSTGRES_PASSWORD
+#   docker compose up --build
+#
+# Dashboard: http://localhost:8000/  (paste an admin key)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aethergate
+      POSTGRES_USER: aethergate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aethergate -d aethergate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      AETHERGATE_DATABASE_URL: postgresql+psycopg://aethergate:${POSTGRES_PASSWORD}@db:5432/aethergate
+      AETHERGATE_ADMIN_KEYS: ${AETHERGATE_ADMIN_KEYS:?set AETHERGATE_ADMIN_KEYS in .env}
+      AETHERGATE_TOOLS_FILE: /config/tools.yaml
+    # Replace with your own catalog. The demo catalog uses in-process mock tools.
+    volumes:
+      - ./aethergate/demo/catalog.yaml:/config/tools.yaml:ro
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+volumes:
+  pgdata:

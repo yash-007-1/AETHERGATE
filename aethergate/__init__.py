@@ -1,3 +1,3 @@
 """AetherGate: a least-privilege gateway between AI agents and the tools they call."""
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
