@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Create venv and install dependencies",
+      "type": "shell",
+      "command": "python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt",
+      "windows": {
+        "command": "python -m venv .venv; .venv\\Scripts\\pip install -r requirements-dev.txt"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m pytest -q",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

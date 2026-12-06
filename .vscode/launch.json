@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AetherGate: run with demo traffic",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "aethergate",
+      "args": ["--demo"],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "AetherGate: run (empty)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "aethergate",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "AetherGate: tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[project]
+name = "aethergate"
+version = "0.1.0"
+description = "Least-privilege gateway between AI agents and the tools they call"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "pydantic>=2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+aethergate = "aethergate.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["aethergate"]
+
+[tool.setuptools.package-data]
+aethergate = ["static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
