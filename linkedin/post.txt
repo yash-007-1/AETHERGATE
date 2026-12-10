@@ -1,0 +1,26 @@
+I recently shared AetherGate, a gateway that sits between AI agents and the tools they call.
+
+Two comments on that post changed what I built next.
+
+Shahab T. pointed out that an agent should only hold the exact permissions a specific task needs.
+→ AetherGate 1.0 now issues task-scoped grants. Each grant lists its tools explicitly, limits argument values (for example "refunds up to $100" or "email only @example.com"), caps the number of calls and expires on its own. Anything not granted is denied.
+
+Tariq Ziad pointed out that a single "0% error rate" can hide what is really happening.
+→ The metrics are now split into three rates, each with its own denominator:
+• denied / attempted (blocked by policy)
+• failed / allowed (broke after being allowed)
+• downstream failures / executed (the tool itself failed)
+A rate with nothing to measure shows n/a, not a fake 0%.
+
+Also in 1.0:
+• Sub-agents can only get narrower permissions than their parent, and spend the parent's budget
+• Budgets hold exactly under concurrent load (row locks on PostgreSQL)
+• Every decision is logged with its reason
+• Docker image, PostgreSQL, CI, dashboard and a Claude agent example
+• 298 automated tests on SQLite and PostgreSQL
+
+Thank you both. This is what good feedback does.
+
+What should I build next?
+
+#AIagents #AIsecurity #LLM #Python
